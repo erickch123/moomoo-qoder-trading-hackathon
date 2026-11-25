@@ -1,0 +1,9 @@
+{
+  "starting_equity": 100000,
+  "basket": [
+    {"ticker": "US.AAPL", "sector": "Tech hardware", "role": "Fixture momentum"},
+    {"ticker": "US.COST", "sector": "Staples", "role": "Fixture ballast"},
+    {"ticker": "US.JPM", "sector": "Financials", "role": "Fixture ballast"}
+  ],
+  "ballast": ["US.COST", "US.JPM"]
+}

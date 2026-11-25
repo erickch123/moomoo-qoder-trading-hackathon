@@ -1,0 +1,35 @@
+{
+  "US.TSLA": {
+    "entry": 376.5,
+    "atr": 21.441964285714295,
+    "stop": 357.0,
+    "target": 414.0,
+    "fill_date": "2026-11-24",
+    "highest": 384.68,
+    "scaled_out": false,
+    "initial_qty": 21,
+    "scale_qty": 10
+  },
+  "US.AAPL": {
+    "entry": 346.5,
+    "atr": 8.115164285714282,
+    "stop": 339.5,
+    "target": 360.8,
+    "fill_date": "2026-11-24",
+    "highest": 354.75,
+    "scaled_out": false,
+    "initial_qty": 57,
+    "scale_qty": 28
+  },
+  "US.COST": {
+    "entry": 954.0800000000002,
+    "atr": 20.242414285714272,
+    "stop": 1062.39,
+    "target": 1093.0,
+    "fill_date": "2026-11-24",
+    "highest": 1092.755,
+    "scaled_out": false,
+    "initial_qty": 18,
+    "scale_qty": 9
+  }
+}

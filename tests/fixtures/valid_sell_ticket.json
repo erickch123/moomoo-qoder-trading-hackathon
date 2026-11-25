@@ -1,0 +1,14 @@
+{
+  "orders": [
+    {
+      "ticker": "US.AAPL",
+      "side": "SELL",
+      "qty": 5,
+      "limit_price": 345.0,
+      "thesis_summary": "Fixture-only partial exit used to exercise the production SELL rules.",
+      "regime": "Trend"
+    }
+  ],
+  "skips": [],
+  "generated_by": "offline_fixture"
+}

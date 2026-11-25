@@ -1,0 +1,47 @@
+{
+  "orders": [
+    {
+      "ticker": "US.AAPL",
+      "side": "BUY",
+      "qty": 10,
+      "limit_price": 346.5,
+      "stop": 339.5,
+      "target": 360.8,
+      "researcher_rating": "Overweight",
+      "regime": "Trend",
+      "trend_score": 30,
+      "flow_score": 20,
+      "thesis_summary": "Fixture-only momentum setup with a defined invalidation level.",
+      "stop_basis": "Fixture support level."
+    },
+    {
+      "ticker": "US.COST",
+      "side": "BUY",
+      "qty": 2,
+      "limit_price": 1058.0,
+      "stop": 1039.0,
+      "target": 1093.0,
+      "researcher_rating": "Overweight",
+      "regime": "Trend",
+      "trend_score": 30,
+      "flow_score": 20,
+      "thesis_summary": "Fixture-only defensive setup that also supplies ballast.",
+      "stop_basis": "Fixture support level."
+    },
+    {
+      "ticker": "US.JPM",
+      "side": "BUY",
+      "qty": 10,
+      "limit_price": 300.0,
+      "stop": 290.0,
+      "target": 320.0,
+      "researcher_rating": "Overweight",
+      "regime": "Trend",
+      "trend_score": 30,
+      "flow_score": 20,
+      "thesis_summary": "Fixture-only financials setup with two-to-one reward to risk.",
+      "stop_basis": "Fixture support level."
+    }
+  ],
+  "skips": []
+}

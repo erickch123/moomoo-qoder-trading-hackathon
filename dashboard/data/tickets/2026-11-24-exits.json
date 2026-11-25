@@ -1,0 +1,15 @@
+{
+  "orders": [
+    {
+      "ticker": "US.COST",
+      "side": "SELL",
+      "qty": 9,
+      "limit_price": 1083.48,
+      "thesis_summary": "SCALE-OUT 50%: last 1088.92 >= entry + 2.0 ATR (994.56)",
+      "regime": "Trend"
+    }
+  ],
+  "skips": [],
+  "generated_by": "exit_monitor",
+  "date": "2026-11-24"
+}

@@ -1,0 +1,19 @@
+{
+  "captured_on": "2026-11-25",
+  "account_snapshot_timestamp": "2026-11-25T01:55:29-05:00",
+  "source": "Real competition paper-account snapshots rendered by the local static dashboard; no orders were submitted for these captures.",
+  "captures": [
+    {
+      "file": "2026-11-25T01-55-29-05-00-desktop.png",
+      "viewport": "1280x900",
+      "caption": "Desktop account, monitored-stop risk, positions, and Researcher-to-outcome decision audit. The stale-data banner refers to snapshot age, not broker connectivity."
+    },
+    {
+      "file": "2026-11-25T01-55-29-05-00-mobile.png",
+      "viewport": "375x812",
+      "caption": "Narrow-screen responsive dashboard with internal horizontal table scrolling and approved-decision filtering. Historical PENDING outcomes are recorded fields, not independently verified fills."
+    }
+  ],
+  "verification": "Headless Chrome browser QA; main-agent visual inspection of both PNG files. Separate main-agent browser interaction verified the refreshed 2026-11-25T13:38:51-05:00 snapshot, filters, rationale expansion, print controls, and zero console errors.",
+  "sensitive_data": "No credentials, tokens, or OAuth callback URLs are included."
+}

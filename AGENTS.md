@@ -1,0 +1,119 @@
+# AGENTS.md
+
+## Scope
+
+This project runs the Moomoo x Qoder AI Trading Agent Challenge on competition paper account `5829931`, US market (`market_id: 100`). It combines a local, human-gated execution path, a static dashboard, offline rule tests, and Qoder Cloud Agents (QCA).
+
+Cloud configuration was retrieved at **2026-11-24T19:46:22Z**. Local implementation, 85 offline tests, the fixture demo, and browser QA were verified at **2026-11-25T18:45:00Z**. This directory is not a Git repository; local script versions are SHA-256 prefixes.
+
+## Safety boundaries
+
+- Use only simulated account `5829931`, whose CLI `account_type` must be `2`. Never substitute another paper account and never use live order commands.
+- Orders use regular-session limit orders (`--session RTH`). Stops and targets are monitored levels, not resting broker orders.
+- Every new order requires a dry run, user review of the exact ticker/side/quantity/limit, and a matching confirmation code. An auditor approval is only a proposal for human review.
+- Keep tokens, OAuth callback URLs, and credential contents out of chat, reports, tickets, logs, dashboard data, and this file.
+- Cloud agents stop on missing or expired authentication. They do not initiate OAuth. The user uploads `token.json` and `config.json` through the QCA UI personally.
+- Deployment runs start with fresh filesystems. Locally installed CLI files and authentication do not persist automatically.
+- The new coordinator workflow is read-only. Existing schedules remain attached to the legacy agent until separately migrated and validated.
+
+## Closed universe and portfolio rules
+
+Trade only the ten tickers and ballast set in `dashboard/data/config.json`; do not duplicate that configuration in code. When invested, hold at least three distinct tickers. At three or more names, include at least one ballast name. Keep each asset at or below 40% of net assets, long-only and cash-only, with at least 10% cash after proposed BUY fills.
+
+Entry proposals require Overweight or Hold, score at least 70, R:R at least 1.8, and stop distance no more than 1.5 ATR. Overweight and Hold positions are capped at 20% and 8% of net assets respectively. Per-trade risk is at most 1.5% of equity, or 0.75% when the daily circuit breaker is active. Reject duplicate held/open BUYs and stop at 200 executed orders per day.
+
+See `qoder_hackathon_strategy.md` for the strategy rationale and `dashboard/data/decision_log_schema.md` for the audit-log contract.
+
+## Local workflow
+
+Run commands from the project root. The moomoo CLI is at `~/.moomoo/bin/moomoo`; scripts also resolve it through `PATH`.
+
+```bash
+# Read-only account, basket, orders, rule checks, and dashboard refresh
+python3 scripts/trading_job.py --mode premarket
+python3 scripts/trading_job.py --mode intraday
+python3 scripts/trading_job.py --mode postclose
+
+# Read-only exit evaluation; writes state and proposed SELL tickets only
+python3 scripts/exit_monitor.py
+
+# Offline tests and credential-free fixture demo; no CLI, network, or account access
+python3 -m unittest discover -s tests
+python3 scripts/fixture_demo.py
+
+# Static dashboard
+python3 -m http.server 8787 --directory dashboard
+# Open http://localhost:8787
+```
+
+`dashboard/` is a static site with no backend. The reporter overwrites account, positions, open-order, and equity snapshots and writes markdown reports. The dashboard reads those files directly; QCA reports are separate artifacts and do not update the local dashboard.
+
+### Order execution
+
+The only local broker-writing entry point is `scripts/place_orders.py`:
+
+```bash
+python3 scripts/place_orders.py --ticket dashboard/data/tickets/TICKET.json
+python3 scripts/place_orders.py --ticket dashboard/data/tickets/TICKET.json --execute CODE
+```
+
+Run the identical ticket for both steps. The second command is permitted only after the user approves the exact dry-run details and supplies/authorizes use of its code. Reuse of a code for changed ticket content must fail. SELL proposals from the exit monitor follow the same gate. Dry runs do not append synthetic decision-log rows.
+
+Local script versions at the verification timestamp:
+
+| Script | SHA-256 prefix |
+| --- | --- |
+| `scripts/trading_job.py` | `56ac2584b4c7` |
+| `scripts/place_orders.py` | `6bc4f1d4f56c` |
+| `scripts/exit_monitor.py` | `23265185c2db` |
+| `scripts/trading_calendar.py` | `9c1e8ad3303d` |
+| `scripts/validation.py` | `34b59001a519` |
+| `scripts/fixture_demo.py` | `2549f6a3e11b` |
+
+Validation: **85 offline tests passed** at the verification timestamp. Browser QA confirmed snapshot freshness, exposure and monitored-stop risk, populated stops/targets/ratings, filled-order exclusion, decision filters, expandable rationale, print controls, horizontal table scrolling, and no console errors. Desktop/mobile screenshots and source timestamps are in `dashboard/evidence/`. Broker-linked fill/outcome follow-ups remain incomplete; the dashboard labels recorded actions as unverified rather than inventing evidence.
+
+## Qoder Cloud Agents
+
+Workspace: Personal, `ws_00we1y4sriadcc3wb7kz` (`can_write: true`). Hosted environment: `env_00we8uct1883lt90kt2l`. New agents use model `gmodel_latest` (GLM-5.4), effort `high`, default 200,000-token context window, version `1`.
+
+### Real multi-agent workflow
+
+| Role | Agent ID | Tools and skills | Responsibility |
+| --- | --- | --- | --- |
+| Coordinator | `agent_00whqoqtqjbpcddgqmaf` | Read, Glob, Grep, DeliverArtifacts; no skills, shell, or broker | Delegates to both subagents, reconciles their outputs, and produces a human-review proposal |
+| Researcher | `agent_00whqnb40obggozqe5kb` | Read, Glob, Grep, Bash, DeliverArtifacts; six market-data skills | Evidence-backed research and candidate JSON; no order writes or OAuth |
+| Risk Auditor | `agent_00whqncq5b2tcyeat7pp` | Read, Glob, Grep, DeliverArtifacts; no skills, shell, or broker | Independent rule audit; returns approved, vetoed, or fixture_valid |
+
+Researcher skill IDs, all custom and following `latest`:
+
+- `skill_00we2vrs9bsw00fhvuyz` — moomoo-quote
+- `skill_00we2vas3rjsxzzh1yd2` — moomoo-news-search
+- `skill_00we2wbucynltn5qkmpk` — moomoo-stock-digest
+- `skill_00we2ua0gjbb5p13t6bw` — moomoo-comment-sentiment
+- `skill_00we2xljv3sw0kzkx9bl` — moomoo-unusual-technical-signal-alerts
+- `skill_00we2x3j2yc5c4uzz7u0` — moomoo-unusual-capital-flows
+
+Coordinator flow: **Researcher -> complete audit packet -> Risk Auditor -> reconciled report**. Missing authentication, malformed output, or failed delegation fails closed. Fixture data can produce `fixture_valid`, never live `approved`. No cloud Executor was created; execution stays in the local confirmation-gated script.
+
+Validation session `sess_00whqperc0b28c1o2p6p` completed with status `idle`. Event history proves both delegations and the final coordinator reconciliation. Verdict: `fixture_valid`; all applicable fixture guardrails passed; `human_action_required=true`; `orders_submitted=0`. The report was delivered inline because no artifact-delivery tool was registered in that session. No CLI, account, or broker calls were made.
+
+### Existing scheduled deployments
+
+These remain on legacy agent `agent_00we2icqb979c3hiw5i7` (`moomoo-paper-trader`, version `4`, model `auto`, all 11 uploaded skills). They have not been migrated to the multi-agent coordinator.
+
+| Deployment | ID | Cron, America/New_York | Boundary |
+| --- | --- | --- | --- |
+| Premarket brief | `dep_00wgm6mk62fb5qi5xz00` | `0 9 * * 1-5` | Read-only |
+| Intraday monitor | `dep_00wgm6nmt2fia5ddqzs5` | `0 11,13,15 * * 1-5` | Existing prompt permits only a stop/target exit; no entries |
+| Post-close review | `dep_00wgm6o54bjltah1eoub` | `30 16 * * 1-5` | Read-only |
+
+Scheduled deployment authentication remains blocked until the user uploads and mounts the two moomoo auth/config files. After upload, mount both as file resources, copy them to `/root/.moomoo/` with mode `600` during bootstrap, then run one authenticated read-only validation before relying on the schedules. Do not print or commit either file.
+
+## Change discipline
+
+- Re-read files before editing because several agents may share this workspace.
+- Preserve append-only decision history and idempotent snapshot writes.
+- Add offline coverage for every changed trading rule and run the full suite.
+- Browser-test dashboard behavior after UI changes; type checks and unit tests alone do not prove the UI works.
+- Keep `TODO.md` current with completed work and remaining human actions.
+- Do not claim cloud authentication, live orchestration, or deployment migration until its actual QCA run verifies it.

@@ -1,0 +1,30 @@
+{
+  "buy": {
+    "equity": 100000.0,
+    "cash": 100000.0,
+    "risk_budget": 1500.0,
+    "held": [],
+    "held_qty": {},
+    "held_value": {},
+    "open_tickers": [],
+    "snapshots": {
+      "US.AAPL": {"last_price": 346.5, "total_market_val": 3000000000000, "suspension": false},
+      "US.COST": {"last_price": 1058.0, "total_market_val": 470000000000, "suspension": false},
+      "US.JPM": {"last_price": 300.0, "total_market_val": 850000000000, "suspension": false}
+    },
+    "atr": {"US.AAPL": 10.0, "US.COST": 20.0, "US.JPM": 10.0}
+  },
+  "sell": {
+    "equity": 100000.0,
+    "cash": 96535.0,
+    "risk_budget": 1500.0,
+    "held": ["US.AAPL"],
+    "held_qty": {"US.AAPL": 10},
+    "held_value": {"US.AAPL": 3465.0},
+    "open_tickers": [],
+    "snapshots": {
+      "US.AAPL": {"last_price": 350.0, "total_market_val": 3000000000000, "suspension": false}
+    },
+    "atr": {}
+  }
+}
