@@ -35,7 +35,9 @@ Field notes:
 - `regime`: `"Trend" | "Range" | "Event"` (§3).
 - `scorecard_score`: 0–100 (§5).
 - `auditor_verdict.status`: `"approved" | "vetoed"`. If vetoed, `action_taken` should be `"NO ACTION"` and `entry`/`stop`/`size_usd` should be `null`.
-- `outcome`: `"OPEN" | "CLOSED_WIN" | "CLOSED_LOSS" | "PENDING" | null`. Update the relevant earlier line's outcome (or append a follow-up line referencing the same trade) once a position closes or a stop triggers — whichever is simpler for however the log is written.
+- `outcome`: `"OPEN" | "CLOSED_WIN" | "CLOSED_LOSS" | "PENDING" | null`. This is the originally recorded field, not independent broker verification.
 
-The dashboard (`dashboard/app.js`) reads this file as JSONL and renders it
+Broker order evidence is appended separately to `broker_outcomes.jsonl` by `scripts/reconcile_outcomes.py`. Each evidence row references the original `decision_timestamp` and records the ticker, source, broker order ID, status, requested/filled quantities, limit, average fill, broker timestamps, and observation time. A deterministic `evidence_key` makes repeated reconciliation idempotent. Neither file is rewritten; an unmatched submitted decision remains visibly unverified rather than being linked speculatively. The dashboard joins evidence on **decision timestamp plus ticker**, because a batched review can give multiple tickers the same timestamp.
+
+The dashboard (`dashboard/app.js`) reads both JSONL files and renders the decision log
 as a filterable table. Malformed or missing lines are skipped, not fatal.

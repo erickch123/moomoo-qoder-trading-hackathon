@@ -1,13 +1,13 @@
 {
-  "net_assets": 102966.625,
-  "long_market_value": 47800.035,
+  "net_assets": 103080.4,
+  "long_market_value": 47913.81,
   "cash": 55166.59,
-  "buying_power": 158133.215,
-  "realized_pnl": -5.65,
-  "unrealized_pnl": 2972.28,
+  "buying_power": 158246.99,
+  "realized_pnl": -4.76,
+  "unrealized_pnl": 3085.15,
   "max_drawdown_pct": 0.0,
   "circuit_breaker_active": false,
-  "last_updated": "2026-11-25T13:38:51-05:00",
+  "last_updated": "2026-11-25T14:10:46-05:00",
   "orders_today": 0,
   "executed_orders_today": 0
 }

@@ -12,9 +12,9 @@ Status values: **Proposed**, **In Progress**, **Blocked**, **Done**. Close a tic
 | DATA-001 | P0 | In Progress | Reconcile the COST fill-price anomaly | Strategy and risk |
 | TIME-001 | P0 | Done | Use a real US trading calendar | Strategy and risk |
 | QCA-001 | P0 | Blocked | Authenticate fresh deployment runs | Qoder usage |
-| QCA-002 | P1 | Proposed | Validate and migrate the real multi-agent workflow | Qoder usage |
+| QCA-002 | P1 | Blocked | Validate and migrate the real multi-agent workflow | Qoder usage |
 | UI-001 | P1 | Done | Add freshness and portfolio-risk visibility | Strategy and risk |
-| UI-002 | P1 | In Progress | Build the audit and submission-evidence view | Qoder usage |
+| UI-002 | P1 | Done | Build the audit and submission-evidence view | Qoder usage |
 | STRAT-001 | P1 | Done | Add deterministic scenario and stress replay | Strategy and risk |
 | REUSE-001 | P1 | Done | Package a reproducible, credential-free demo | Reusability |
 | UI-003 | P2 | Done | Polish and capture the final dashboard | Presentation |
@@ -64,10 +64,10 @@ P0 protects correctness or unblocks automation. P1 improves judging evidence and
 - Keep the actual broker entry in exit calculations unless authoritative evidence establishes a correction.
 
 **Acceptance criteria:**
-- [ ] A factual reconciliation is recorded, or the remaining unknown fields and provider escalation are documented.
-- [ ] No unsupported cause is inferred.
+- [x] A factual reconciliation is recorded, or the remaining unknown fields and provider escalation are documented.
+- [x] No unsupported cause is inferred.
 - [ ] Any state correction is backed by broker evidence and covered by a regression test.
-- [ ] Dashboard and reports distinguish the submitted limit from the broker-reported entry.
+- [x] Dashboard and reports distinguish the submitted limit from the broker-reported entry.
 
 ### TIME-001 — Use a real US trading calendar
 
@@ -105,9 +105,11 @@ P0 protects correctness or unblocks automation. P1 improves judging evidence and
 - [ ] Missing or expired authentication stops the run without fallback to another account.
 - [ ] No token, callback URL, or credential content appears in chat, logs, artifacts, dashboard data, or Markdown.
 
+**Inspection — 2026-11-26:** The three existing deployments still have `resources=[]`; recent artifacts through 18:00:28Z report authentication failure. No `token.json` or `config.json` file resources were visible. No authenticated real-data coordinator session was created and no schedule was changed.
+
 ### QCA-002 — Validate and migrate the real multi-agent workflow
 
-**Priority:** P1 · **Status:** Proposed · **Depends on:** QCA-001
+**Priority:** P1 · **Status:** Blocked · **Depends on:** QCA-001
 
 **Scope:**
 - Run Coordinator `agent_00whqoqtqjbpcddgqmaf` with Researcher `agent_00whqnb40obggozqe5kb` and Risk Auditor `agent_00whqncq5b2tcyeat7pp` on a real read-only account packet.
@@ -143,22 +145,24 @@ P0 protects correctness or unblocks automation. P1 improves judging evidence and
 
 ### UI-002 — Build the audit and submission-evidence view
 
-**Priority:** P1 · **Status:** In Progress · **Depends on:** EXE-001 for fill/outcome accuracy
+**Priority:** P1 · **Status:** Done for available broker evidence · **Depends on:** EXE-001 for fill/outcome accuracy
 
 **Scope:**
-- Present the Researcher → Risk Auditor → human approval → broker result lifecycle.
-- Link research evidence, veto reasons, ticket hashes/confirmation events, order IDs, fills, and follow-up outcomes where available.
+- Present Researcher, Risk Auditor, recorded action, and independently observed broker result as separate stages.
+- Link research evidence, veto reasons, order IDs, fills, and follow-up outcomes where available; identify missing human-approval artifacts instead of inferring them.
 - Produce a static, submission-ready report using non-sensitive data.
-- Clearly separate fixture validation from authenticated live-data validation.
+- Clearly separate fixture validation from authenticated real-data validation.
 
 **Acceptance criteria:**
-- [ ] A reviewer can trace each displayed action from proposal through broker result.
+- [x] A reviewer can trace all three recorded submitted entries to their broker order and fill; vetoed/no-action rows remain explicitly non-submitted.
 - [x] Vetoes and no-action decisions remain visible.
 - [x] Dry runs are not represented as submitted orders.
 - [x] No credentials or sensitive callback data are included.
-- [ ] Browser QA verifies expanded details, links, filtering, and empty states.
+- [x] Browser QA verifies expanded details, filtering, empty states, and correct ticker-specific evidence joins.
 
-**Verification and remaining gap — 2026-11-25:** The dashboard renders Researcher, auditor, recorded action, and outcome fields with explicit unverified-evidence labeling, rationale expansion, filters, and print/save. Main-agent browser QA returned 3 approved and 7 vetoed rows, COST filtering to 1 row, working rationale/print controls, and no console errors. Local order normalization and decision rows do not yet retain broker order IDs, average fills, ticket hashes, or confirmation events, so independent proposal-to-fill tracing and append-only outcome follow-ups are not claimed. No evidence links are fabricated.
+**Verification — 2026-11-26:** `scripts/reconcile_outcomes.py` appended three order-history events on its first run and zero on an identical second run; all three recorded submitted decisions matched and original decisions were unchanged. AAPL, COST, and TSLA map only to orders 3303855, 3303856, and 3303857 respectively. Six new offline tests cover linkage, ambiguity, explicit IDs, state changes, idempotency, and exclusion of vetoes/errors/dry runs; the full suite passes 91 tests. Browser QA verified 17 decisions, three broker rows, filters and empty states, expanded evidence, no console errors/warnings, and no document overflow. Final desktop/mobile PNGs were visually inspected and are indexed in `dashboard/evidence/manifest.json`.
+
+**Remaining evidence boundary:** The dashboard does not possess an independent human-approval event or ticket-hash chain, so auditor approval plus a recorded submission is not represented as cryptographic proof of user approval. Broker history verifies order and fill fields only. The COST limit/average-fill discrepancy remains open under DATA-001.
 
 ### STRAT-001 — Add deterministic scenario and stress replay
 
@@ -211,7 +215,7 @@ P0 protects correctness or unblocks automation. P1 improves judging evidence and
 - [x] Captions distinguish current results, historical decisions, and fixture demonstrations.
 - [x] Screenshot files and their source timestamps are recorded for submission.
 
-**Verification — 2026-11-25:** Desktop and mobile PNGs plus captions and the source account timestamp are preserved in `dashboard/evidence/`. Both images were visually inspected. They show real paper-account snapshots and label the freshness state and historical recorded outcomes; they are not order-execution evidence.
+**Verification — 2026-11-25 and 2026-11-26:** Desktop and mobile PNGs, captions, and source account timestamps are preserved in `dashboard/evidence/`. The final 2026-11-26 captures contain 17 decisions and three correctly linked broker fills, with no loading warnings or page overflow. All four images were visually inspected. They show real paper-account snapshots and separate recorded outcomes from broker evidence; the screenshots themselves are not proof of human approval or order submission.
 
 ## Delivery discipline
 

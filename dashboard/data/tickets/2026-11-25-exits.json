@@ -4,16 +4,8 @@
       "ticker": "US.COST",
       "side": "SELL",
       "qty": 9,
-      "limit_price": 1087.17,
-      "thesis_summary": "SCALE-OUT 50%: last 1092.63 >= entry + 2.0 ATR (994.56)",
-      "regime": "Trend"
-    },
-    {
-      "ticker": "US.TSLA",
-      "side": "SELL",
-      "qty": 21,
-      "limit_price": 376.27,
-      "thesis_summary": "10 EMA broken: last 378.16 < EMA10 378.47 after 1 day(s)",
+      "limit_price": 1085.6,
+      "thesis_summary": "SCALE-OUT 50%: last 1091.06 >= entry + 2.0 ATR (994.56)",
       "regime": "Trend"
     }
   ],

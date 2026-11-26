@@ -431,6 +431,7 @@ function badgeClass(value) {
 }
 
 let fullLog = [];
+let brokerEvidence = new Map();
 
 function replaceSelectOptions(select, values, labelForValue) {
   const selected = select.value;
@@ -495,13 +496,20 @@ function renderLog() {
         ? badgeClass(verdict)
         : "";
       const outcomeClass = entry.outcome ? `outcome-${badgeClass(entry.outcome)}` : "";
+      const broker = brokerEvidence.get(`${entry.timestamp}|${entry.ticker}`);
+      const brokerSummary = broker
+        ? `<span class="badge broker-filled">${escapeHtml(broker.order_status)}</span><span class="cell-note">Broker #${escapeHtml(broker.broker_order_id)}<br>${fmtNumber(broker.filled_qty)} filled @ ${fmtUsd(broker.avg_fill_price)}</span>`
+        : "";
+      const brokerDetails = broker
+        ? `<p><strong>Broker evidence:</strong> ${escapeHtml(broker.source)} · Order #${escapeHtml(broker.broker_order_id)} · ${escapeHtml(broker.side)} ${fmtNumber(broker.filled_qty)} of ${fmtNumber(broker.requested_qty)} · Limit ${fmtUsd(broker.limit_price)} · Average fill ${fmtUsd(broker.avg_fill_price)} · Observed ${escapeHtml(broker.observed_at)}</p>`
+        : "";
       tr.innerHTML = `
         <td><div class="cell-stack"><time datetime="${escapeHtml(entry.timestamp)}">${escapeHtml(entry.timestamp)}</time><strong>${escapeHtml(entry.ticker)}</strong></div></td>
         <td><div class="cell-stack"><div><span class="badge ${badgeClass(entry.researcher_rating)}">${escapeHtml(entry.researcher_rating)}</span> ${escapeHtml(entry.regime)}</div><span class="research-metrics">Score ${fmtNumber(entry.scorecard_score)} · R:R ${fmtRatio(entry.risk_reward)}</span></div></td>
         <td><span class="badge ${verdictClass}">${escapeHtml(verdict)}</span></td>
         <td>${escapeHtml(entry.action_taken)}<span class="cell-note">As recorded</span></td>
-        <td><span class="badge ${outcomeClass}">${escapeHtml(entry.outcome)}</span></td>
-        <td class="thesis-cell"><details><summary>Expand rationale</summary><p><strong>Research thesis:</strong> ${escapeHtml(entry.thesis_summary)}</p><p><strong>Auditor reason:</strong> ${escapeHtml(entry.auditor_verdict?.reason)}</p></details></td>`;
+        <td><div class="cell-stack"><span class="badge ${outcomeClass}">${escapeHtml(entry.outcome)}</span><span class="cell-note">Recorded</span>${brokerSummary}</div></td>
+        <td class="thesis-cell"><details><summary>Expand rationale & evidence</summary><p><strong>Research thesis:</strong> ${escapeHtml(entry.thesis_summary)}</p><p><strong>Auditor reason:</strong> ${escapeHtml(entry.auditor_verdict?.reason)}</p>${brokerDetails}</details></td>`;
       tbody.appendChild(tr);
     });
 }
@@ -585,7 +593,7 @@ let latestAccount = {};
 let latestAccountResult = { error: null };
 
 async function init() {
-  const [configResult, accountResult, positionsResult, ordersResult, equityResult, tradeStateResult, logResult] = await Promise.all([
+  const [configResult, accountResult, positionsResult, ordersResult, equityResult, tradeStateResult, logResult, brokerOutcomeResult] = await Promise.all([
     fetchJSON("data/config.json", {}, isRecord),
     fetchJSON("data/account.json", { _placeholder: true }, isRecord),
     fetchJSON("data/positions.json", [], Array.isArray),
@@ -593,6 +601,7 @@ async function init() {
     fetchJSON("data/equity_curve.json", [], Array.isArray),
     fetchJSON("data/trade_state.json", {}, isRecord),
     fetchJSONL("data/decision_log.jsonl"),
+    fetchJSONL("data/broker_outcomes.jsonl"),
   ]);
 
   const config = configResult.data;
@@ -605,7 +614,7 @@ async function init() {
 
   latestAccount = account;
   latestAccountResult = accountResult;
-  renderDataWarnings([configResult, accountResult, positionsResult, ordersResult, equityResult, tradeStateResult, logResult]);
+  renderDataWarnings([configResult, accountResult, positionsResult, ordersResult, equityResult, tradeStateResult, logResult, brokerOutcomeResult]);
   renderHeader(config, account);
   renderFreshness(account, accountResult);
   renderCards(account, positions, positionsFailed);
@@ -618,6 +627,12 @@ async function init() {
   renderDrawdownChart(equity, !!equityResult.error);
 
   fullLog = logResult.data;
+  brokerEvidence = new Map();
+  brokerOutcomeResult.data.forEach((event) => {
+    if (event.decision_timestamp && event.broker_order_id) {
+      brokerEvidence.set(`${event.decision_timestamp}|${event.ticker}`, event);
+    }
+  });
   populateLogFilters(fullLog);
   renderLog();
   if (!fullLog.length && logResult.error) {

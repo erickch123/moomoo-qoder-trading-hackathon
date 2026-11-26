@@ -47,14 +47,17 @@ python3 -m unittest discover -s tests
 | `data/positions.json` | Each local `trading_job.py` run | Array of positions: `ticker`, `shares`, `avg_entry`, `current_price`, `market_value`, `unrealized_pnl`, `stop_loss`, `rating`. Overwritten in place. |
 | `data/open_orders.json` | Each local `trading_job.py` run | Array of resting orders: `ticker`, `side`, `order_type`, `qty`, `limit_price`, `status`, `placed_at`. Overwritten in place. |
 | `data/equity_curve.json` | `trading_job.py --mode postclose` | Array of `{ "date": "YYYY-MM-DD", "equity": number, "drawdown_pct": number }`. A same-date retry replaces that date's point rather than duplicating it. |
-| `data/decision_log.jsonl` | Confirmed `place_orders.py` runs | Append-only, one JSON object per line, including vetoes. Dry runs add no rows. See `data/decision_log_schema.md`. |
+| `data/decision_log.jsonl` | Confirmed `place_orders.py` runs and documented research reviews | Append-only, one JSON object per line, including vetoes. Dry runs add no rows. See `data/decision_log_schema.md`. |
+| `data/broker_outcomes.jsonl` | Read-only `scripts/reconcile_outcomes.py` runs | Append-only broker evidence joined by `decision_timestamp` plus `ticker`: order ID, status, quantities, limit, average fill, source, and timestamps. Repeated states are not duplicated. |
 
-Snapshot writes are atomic and idempotent. Decision history is append-only;
+Snapshot writes are atomic and idempotent. Decision and broker-evidence history are append-only;
 do not rewrite it to repair or hide earlier decisions. SELL tickets proposed
 by `exit_monitor.py` use the same dry-run and confirmation-code gate as BUY
 tickets.
 
 ## Runtime and cloud boundaries
+
+Run `python3 scripts/reconcile_outcomes.py` from the project root to append newly observed broker order states. It uses read-only order history, never changes decision rows, and places no orders.
 
 The dashboard has no backend and reads only these static files. Qoder Cloud
 Agent reports are separate artifacts and do not update this directory. The

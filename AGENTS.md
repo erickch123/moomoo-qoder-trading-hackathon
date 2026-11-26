@@ -4,7 +4,7 @@
 
 This project runs the Moomoo x Qoder AI Trading Agent Challenge on competition paper account `5829931`, US market (`market_id: 100`). It combines a local, human-gated execution path, a static dashboard, offline rule tests, and Qoder Cloud Agents (QCA).
 
-Cloud configuration was retrieved at **2026-11-24T19:46:22Z**. Local implementation, 85 offline tests, the fixture demo, and browser QA were verified at **2026-11-25T18:45:00Z**. This directory is not a Git repository; local script versions are SHA-256 prefixes.
+Cloud configuration was retrieved at **2026-11-24T19:46:22Z** and deployment authentication was reinspected on **2026-11-26**. Local implementation, 91 offline tests, the fixture demo, broker reconciliation, and browser QA were verified at **2026-11-26T19:52:34Z**. This is a Git repository; local script versions below are SHA-256 prefixes for the recorded verification state.
 
 ## Safety boundaries
 
@@ -37,6 +37,9 @@ python3 scripts/trading_job.py --mode postclose
 # Read-only exit evaluation; writes state and proposed SELL tickets only
 python3 scripts/exit_monitor.py
 
+# Read-only broker-history reconciliation; appends evidence, never decisions or orders
+python3 scripts/reconcile_outcomes.py
+
 # Offline tests and credential-free fixture demo; no CLI, network, or account access
 python3 -m unittest discover -s tests
 python3 scripts/fixture_demo.py
@@ -46,7 +49,7 @@ python3 -m http.server 8787 --directory dashboard
 # Open http://localhost:8787
 ```
 
-`dashboard/` is a static site with no backend. The reporter overwrites account, positions, open-order, and equity snapshots and writes markdown reports. The dashboard reads those files directly; QCA reports are separate artifacts and do not update the local dashboard.
+`dashboard/` is a static site with no backend. The reporter overwrites account, positions, open-order, and equity snapshots and writes markdown reports. The dashboard reads those files directly; QCA reports are separate artifacts and do not update the local dashboard. `reconcile_outcomes.py` reads broker order history and appends only newly observed states to `broker_outcomes.jsonl`, linked to decisions by timestamp plus ticker; ambiguous or unmatched submissions stay unverified.
 
 ### Order execution
 
@@ -69,8 +72,10 @@ Local script versions at the verification timestamp:
 | `scripts/trading_calendar.py` | `9c1e8ad3303d` |
 | `scripts/validation.py` | `34b59001a519` |
 | `scripts/fixture_demo.py` | `2549f6a3e11b` |
+| `scripts/reconcile_outcomes.py` | `acd40986dc3e` |
+| `dashboard/app.js` | `a6b9fe35aba1` |
 
-Validation: **85 offline tests passed** at the verification timestamp. Browser QA confirmed snapshot freshness, exposure and monitored-stop risk, populated stops/targets/ratings, filled-order exclusion, decision filters, expandable rationale, print controls, horizontal table scrolling, and no console errors. Desktop/mobile screenshots and source timestamps are in `dashboard/evidence/`. Broker-linked fill/outcome follow-ups remain incomplete; the dashboard labels recorded actions as unverified rather than inventing evidence.
+Validation: **91 offline tests passed** at the verification timestamp. Browser QA confirmed snapshot freshness, exposure and monitored-stop risk, populated stops/targets/ratings, filled-order exclusion, decision filters, expandable rationale and broker evidence, print controls, horizontal table scrolling, and no console errors. All three recorded submitted entries are linked to their actual broker orders and fills; repeated reconciliation appends no duplicate state. Desktop/mobile screenshots and source timestamps are in `dashboard/evidence/`. Independent human-approval events and ticket-hash chains are unavailable and are not claimed.
 
 ## Qoder Cloud Agents
 
@@ -107,12 +112,12 @@ These remain on legacy agent `agent_00we2icqb979c3hiw5i7` (`moomoo-paper-trader`
 | Intraday monitor | `dep_00wgm6nmt2fia5ddqzs5` | `0 11,13,15 * * 1-5` | Existing prompt permits only a stop/target exit; no entries |
 | Post-close review | `dep_00wgm6o54bjltah1eoub` | `30 16 * * 1-5` | Read-only |
 
-Scheduled deployment authentication remains blocked until the user uploads and mounts the two moomoo auth/config files. After upload, mount both as file resources, copy them to `/root/.moomoo/` with mode `600` during bootstrap, then run one authenticated read-only validation before relying on the schedules. Do not print or commit either file.
+Scheduled deployment authentication remains blocked until the user uploads and mounts the two moomoo auth/config files. The 2026-11-26 inspection found `resources=[]` on all three deployments, no visible auth/config file resources, and recent artifacts reporting authentication failure. After upload, mount both as file resources, copy them to `/root/.moomoo/` with mode `600` during bootstrap, then run one authenticated read-only validation before relying on the schedules. Do not print or commit either file.
 
 ## Change discipline
 
 - Re-read files before editing because several agents may share this workspace.
-- Preserve append-only decision history and idempotent snapshot writes.
+- Preserve append-only decision and broker-evidence history and idempotent snapshot writes.
 - Add offline coverage for every changed trading rule and run the full suite.
 - Browser-test dashboard behavior after UI changes; type checks and unit tests alone do not prove the UI works.
 - Keep `TODO.md` current with completed work and remaining human actions.

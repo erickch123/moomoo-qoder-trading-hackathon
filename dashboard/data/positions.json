@@ -1,21 +1,11 @@
 [
   {
-    "ticker": "US.AAPL",
-    "shares": 57.0,
-    "avg_entry": 346.5,
-    "current_price": 354.6,
-    "market_value": 20214.48,
-    "unrealized_pnl": 463.98,
-    "stop_loss": 339.5,
-    "rating": "Overweight"
-  },
-  {
     "ticker": "US.COST",
     "shares": 18.0,
     "avg_entry": 954.0800000000002,
-    "current_price": 1091.57,
-    "market_value": 19654.02,
-    "unrealized_pnl": 2480.58,
+    "current_price": 1091.06,
+    "market_value": 19638.54,
+    "unrealized_pnl": 2465.1,
     "stop_loss": 1062.39,
     "rating": "Overweight"
   },
@@ -23,10 +13,20 @@
     "ticker": "US.TSLA",
     "shares": 21.0,
     "avg_entry": 376.5,
-    "current_price": 377.775,
-    "market_value": 7934.22,
-    "unrealized_pnl": 27.72,
+    "current_price": 382.225,
+    "market_value": 8022.105,
+    "unrealized_pnl": 115.605,
     "stop_loss": 357.0,
     "rating": "Hold"
+  },
+  {
+    "ticker": "US.AAPL",
+    "shares": 57.0,
+    "avg_entry": 346.5,
+    "current_price": 355.39,
+    "market_value": 20254.95,
+    "unrealized_pnl": 504.45,
+    "stop_loss": 339.5,
+    "rating": "Overweight"
   }
 ]

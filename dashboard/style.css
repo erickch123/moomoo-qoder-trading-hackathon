@@ -298,6 +298,7 @@ main {
 .badge.approved, .badge.outcome-closed-win { color: var(--green); background: var(--green-bg); }
 .badge.vetoed, .badge.outcome-closed-loss { color: var(--red); background: var(--red-bg); }
 .badge.fixture-valid, .badge.outcome-pending { color: var(--amber); background: var(--amber-bg); }
+.badge.broker-filled { color: var(--green); background: var(--green-bg); }
 .badge.overweight { color: var(--green); background: var(--green-bg); }
 .badge.hold { color: var(--amber); background: var(--amber-bg); }
 .badge.underweight { color: var(--red); background: var(--red-bg); }

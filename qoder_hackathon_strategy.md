@@ -146,11 +146,12 @@ Any failure → **veto**, logged with reason (§9). End of day, the Risk Auditor
 
 ## 8. Execution & Daily Operating Loop (what actually runs)
 
-The execution loop is local Python + the moomoo CLI. Three hosted schedules remain attached to the legacy cloud agent, but they are **authentication-blocked** until the user personally uploads and mounts the required auth/config files and one authenticated read-only validation succeeds. They are not live automation to rely on, and they have not been migrated to the multi-agent coordinator. Three local scripts in `scripts/`:
+The execution loop is local Python + the moomoo CLI. Three hosted schedules remain attached to the legacy cloud agent, but they are **authentication-blocked** until the user personally uploads and mounts the required auth/config files and one authenticated read-only validation succeeds. They are not live automation to rely on, and they have not been migrated to the multi-agent coordinator. Four local scripts in `scripts/`:
 
 - `trading_job.py --mode premarket|intraday|postclose` — **read-only**. Pulls funds, positions, orders, and snapshots; checks every portfolio rule; writes `dashboard/data/*.json` and a markdown report per run. Also counts executed orders against the 200/day cap.
 - `exit_monitor.py` — **read-only**. Checks each open position against stop, target, breakeven (+1.5 ATR), 50% scale-out (+2.0 ATR) with 1.5 ATR trail, 2-trading-day time-stop, and 10 EMA breaks. State persists in `dashboard/data/trade_state.json`. It only *proposes* exits, written as a SELL ticket to `dashboard/data/tickets/<date>-exits.json`. Stops are never resting broker orders (the CLI has no stop-order type).
 - `place_orders.py --ticket <file> [--execute CODE]` — the only path that touches the broker. It parses and structurally validates the ticket and config **before** verifying account `5829931` or making any CLI/market call. Dry-run by default; `--execute` requires the confirmation code printed by the identical ticket's dry run, which changes if any side/qty/level changes. It validates every §5–§7 gate per order and per projected book, then places RTH limit orders and appends to the decision log (including vetoes). A dry run appends nothing and submits nothing.
+- `reconcile_outcomes.py` — **read-only against the broker**. Matches exact recorded submitted actions to order history, preferring an explicit order ID and otherwise requiring unique ticker/side/quantity/limit evidence. It appends newly observed order states to `broker_outcomes.jsonl` with deterministic evidence keys. It never rewrites decisions, treats approvals as fills, or submits orders.
 
 Cadence (manual locally while hosted schedules remain authentication-blocked):
 
@@ -171,15 +172,17 @@ Cadence (manual locally while hosted schedules remain authentication-blocked):
 
 Append **one JSON object per line — including rejected decisions — to `dashboard/data/decision_log.jsonl`.** Judges ask "what failed and why"; a rejection log answers that better than a slide, and it's also what feeds the dashboard's decision-log table. Schema and field notes: `dashboard/data/decision_log_schema.md`. (JSONL, not the pipe-delimited sketch this section used to show — `thesis_summary` is free text and will contain commas, which breaks naive delimited parsing.)
 
+Broker outcomes are independent, append-only evidence in `dashboard/data/broker_outcomes.jsonl`, not edits to the original decision. The dashboard joins on decision timestamp plus ticker to avoid collisions within batched reviews. All three historical submitted entries currently have broker order/fill evidence; human-approval events and ticket-hash chains are not independently retained and are not inferred from the fill.
+
 ---
 
 ## 10. Dashboard & Reporting (part of the judging rubric, not optional polish)
 
-- **Already scaffolded**: `dashboard/` in this project — positions, open orders, P&L, equity curve, drawdown, and a filterable decision-log table, reading the static files in `dashboard/data/`. Run it with `python3 -m http.server` from `dashboard/` (see `dashboard/README.md` for the full data contract). It renders correctly with empty placeholder data out of the box.
-- **Keep it fed**: each local `trading_job.py` run overwrites `data/account.json`, `data/positions.json`, and `data/open_orders.json` in place. Post-close mode adds or replaces that session's point in `data/equity_curve.json`; confirmed `place_orders.py` runs append decisions and vetoes to `data/decision_log.jsonl` (§9), while dry runs do not. Update `data/config.json`'s `starting_equity` and `account_label` to the real competition account before relying on the snapshots.
+- **Already scaffolded**: `dashboard/` in this project — positions, open orders, P&L, equity curve, drawdown, and a filterable decision-log table, reading the static files in `dashboard/data/`. Run `python3 -m http.server 8787 --directory dashboard` from the project root (see `dashboard/README.md` for the full data contract). It renders correctly with empty placeholder data out of the box.
+- **Keep it fed**: each local `trading_job.py` run overwrites `data/account.json`, `data/positions.json`, and `data/open_orders.json` in place. Post-close mode adds or replaces that session's point in `data/equity_curve.json`; confirmed `place_orders.py` runs append decisions and vetoes to `data/decision_log.jsonl` (§9), while dry runs do not. `reconcile_outcomes.py` appends independently observed order/fill states to `data/broker_outcomes.jsonl`. Update `data/config.json`'s `starting_equity` and `account_label` to the real competition account before relying on the snapshots.
 - **Cloud status**: the read-only Coordinator / Researcher / Risk Auditor workflow has a recorded fixture validation, but no cloud Executor exists and execution remains local and confirmation-gated. Existing hosted schedules are still on the legacy agent and authentication-blocked; no migration or authenticated scheduled operation is claimed. QCA reports are separate artifacts and do not update this static dashboard. Never put access tokens, OAuth callbacks, or credential contents in client-side JavaScript or repository files.
 - **Offline check**: run `python3 scripts/fixture_demo.py` from the project root to exercise bundled BUY/SELL tickets against the production validation and rule functions. It prints `FIXTURE ONLY` and `orders_submitted=0`, uses no credentials or network, and does not write dashboard data.
-- **Bonus**: record a short screen capture of the dashboard running and submit it with the entry.
+- **Submission path**: `SUBMISSION.md` contains the reviewer narrative, evidence matrix, five-minute demo, current verification results, and known limitations. Final desktop/mobile captures are indexed in `dashboard/evidence/manifest.json`.
 
 ---
 
