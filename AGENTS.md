@@ -12,7 +12,7 @@ Cloud configuration was retrieved at **2026-11-24T19:46:22Z** and deployment aut
 - Orders use regular-session limit orders (`--session RTH`). Stops and targets are monitored levels, not resting broker orders.
 - Every new order requires a dry run, user review of the exact ticker/side/quantity/limit, and a matching confirmation code. An auditor approval is only a proposal for human review.
 - Keep tokens, OAuth callback URLs, and credential contents out of chat, reports, tickets, logs, dashboard data, and this file.
-- Cloud agents stop on missing or expired authentication. They do not initiate OAuth. The user uploads `token.json` and `config.json` through the QCA UI personally.
+- Cloud agents stop on missing or expired authentication. They do not initiate OAuth. The user uploads `token.json` and `config.json` through the QCA files interface personally. The CLI encrypts the token against the host OS keyring, so a token file copied from macOS is not portable to a Linux sandbox.
 - Deployment runs start with fresh filesystems. Locally installed CLI files and authentication do not persist automatically.
 - The new coordinator workflow is read-only. Existing schedules remain attached to the legacy agent until separately migrated and validated.
 
@@ -102,6 +102,8 @@ Coordinator flow: **Researcher -> complete audit packet -> Risk Auditor -> recon
 
 Validation session `sess_00whqperc0b28c1o2p6p` completed with status `idle`. Event history proves both delegations and the final coordinator reconciliation. Verdict: `fixture_valid`; all applicable fixture guardrails passed; `human_action_required=true`; `orders_submitted=0`. The report was delivered inline because no artifact-delivery tool was registered in that session. No CLI, account, or broker calls were made.
 
+Real-data attempt `sess_00wrtpgz5c741lahopz9` (2026-11-27, credentials mounted from QCA files) completed `idle` with both delegations proven: Researcher thread `sthr_00wrtquxe8f0gutyjfu3`, Risk Auditor thread `sthr_00wrtvdv2d05ce8s04mz`. Authentication failed 1 of 4 checks; only `api_base` passed. Verdict: `vetoed`, NO ACTION on all ten names, `orders_submitted=0`. Artifact `file_00wru4jyds2dc4hcoo3h` (4,743 bytes) records the run. Root cause is environmental: the CLI encrypts `token.json` against the host OS keyring (macOS Keychain; `org.freedesktop.secrets` on Linux), and a file copied from macOS cannot be decrypted in the Linux sandbox. `config.json` also pins `token_file` to `/Users/erickchandra/.moomoo/token.json`. Uploading the two files is therefore necessary but not sufficient; no schedule was mounted or migrated. After the run, both credential mounts were detached and the staged `/root/.moomoo/token.json` and `/root/.moomoo/config.json` copies were deleted and verified absent. The uploaded file objects `file_00wrtk12518ua4ujk189` and `file_00wrtk39fcg74yhpwphh` still exist in QCA Files until the user deletes them with `DELETE /api/v1/cloud/files/{file_id}`; the connector exposes no file-delete tool. The report artifact stays mounted.
+
 ### Existing scheduled deployments
 
 These remain on legacy agent `agent_00we2icqb979c3hiw5i7` (`moomoo-paper-trader`, version `4`, model `auto`, all 11 uploaded skills). They have not been migrated to the multi-agent coordinator.
@@ -112,7 +114,7 @@ These remain on legacy agent `agent_00we2icqb979c3hiw5i7` (`moomoo-paper-trader`
 | Intraday monitor | `dep_00wgm6nmt2fia5ddqzs5` | `0 11,13,15 * * 1-5` | Existing prompt permits only a stop/target exit; no entries |
 | Post-close review | `dep_00wgm6o54bjltah1eoub` | `30 16 * * 1-5` | Read-only |
 
-Scheduled deployment authentication remains blocked until the user uploads and mounts the two moomoo auth/config files. The 2026-11-26 inspection found `resources=[]` on all three deployments, no visible auth/config file resources, and recent artifacts reporting authentication failure. After upload, mount both as file resources, copy them to `/root/.moomoo/` with mode `600` during bootstrap, then run one authenticated read-only validation before relying on the schedules. Do not print or commit either file.
+Scheduled deployment authentication remains blocked. The 2026-11-26 inspection found `resources=[]` on all three deployments; the 2026-11-27 validated attempt showed that mounting the uploaded `token.json` is not enough because the token is OS-keyring-encrypted and machine-bound. Do not attach credentials to these deployments unchanged, and do not treat them as authenticated automation. Any re-run requires a credential that can decrypt in a fresh Linux sandbox; simply re-uploading the macOS token file cannot work. Do not print or commit either file.
 
 ## Change discipline
 

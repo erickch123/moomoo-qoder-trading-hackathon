@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hackathon Trading Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="vendor/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1 id="competition-name">Trading Dashboard</h1>
+      <p id="account-label" class="muted">—</p>
+    </div>
+    <div class="topbar-meta">
+      <div class="day-pill" id="day-pill">Day — of —</div>
+      <button type="button" class="print-button" id="print-report">Print / save report</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="freshness-banner" class="freshness-banner unknown" role="status">
+      Last successful refresh: —
+    </div>
+    <div id="data-warning" class="data-warning" role="alert" hidden></div>
+
+    <section class="status-grid" aria-label="Account guardrails and monitored risk">
+      <div class="status-card" id="breaker-card">
+        <div class="card-label">Circuit breaker</div>
+        <strong class="breaker-pill" id="breaker-pill">—</strong>
+        <p class="status-note">State recorded in the account snapshot.</p>
+      </div>
+      <div class="status-card" id="orders-card">
+        <div class="card-label">Executed orders today</div>
+        <strong class="status-value" id="orders-today">— / 200</strong>
+        <p class="status-note" id="orders-note">Daily execution cap: 200.</p>
+      </div>
+      <div class="status-card" id="risk-card">
+        <div class="card-label">Remaining risk to monitored stops</div>
+        <strong class="status-value" id="total-stop-risk">—</strong>
+        <p class="status-note" id="stop-risk-note">Calculated where price, shares, and stop data exist.</p>
+      </div>
+    </section>
+
+    <section class="cards" id="summary-cards" aria-label="Account summary">
+      <div class="card">
+        <div class="card-label">Net Assets</div>
+        <div class="card-value" id="card-net-assets">—</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Cash</div>
+        <div class="card-value" id="card-cash">—</div>
+        <div class="card-subtext" id="card-cash-exposure">— of net assets</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Invested</div>
+        <div class="card-value" id="card-invested">—</div>
+        <div class="card-subtext" id="card-invested-exposure">— of net assets</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Realized P&amp;L</div>
+        <div class="card-value" id="card-realized">—</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Unrealized P&amp;L</div>
+        <div class="card-value" id="card-unrealized">—</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Max Drawdown</div>
+        <div class="card-value" id="card-drawdown">—</div>
+      </div>
+    </section>
+
+    <div id="rule-findings" class="rule-findings" aria-live="polite">
+      Snapshot rule checks: —
+    </div>
+
+    <section class="charts">
+      <div class="panel">
+        <h2>Equity Curve</h2>
+        <div class="chart-wrap"><canvas id="equity-chart"></canvas></div>
+        <p class="empty-state" id="equity-empty">No equity snapshots yet — populated once the EOD schedule runs.</p>
+      </div>
+      <div class="panel">
+        <h2>Drawdown</h2>
+        <div class="chart-wrap"><canvas id="drawdown-chart"></canvas></div>
+        <p class="empty-state" id="drawdown-empty">No drawdown data yet.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Basket</h2>
+      <div class="chips" id="basket-chips"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <h2>Open Positions</h2>
+        <span class="muted">Monitored levels, not resting broker orders</span>
+      </div>
+      <p class="section-note">
+        Remaining risk = shares × max(current price − monitored stop, 0). Stop and target distances are relative to the current snapshot price.
+      </p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Open positions table; scroll horizontally for more columns">
+        <table class="data-table" id="positions-table">
+          <thead>
+            <tr>
+              <th>Ticker</th><th>Shares</th><th>Avg Entry</th><th>Current</th>
+              <th>Mkt Value</th><th>Unrl. P&amp;L</th><th>Monitored Stop</th>
+              <th>Remaining Risk</th><th>To Stop</th><th>Target</th><th>To Target</th><th>Rating</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="positions-empty">No open positions.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Open Orders</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Open orders table; scroll horizontally for more columns">
+        <table class="data-table" id="orders-table">
+          <thead>
+            <tr><th>Ticker</th><th>Side</th><th>Type</th><th>Qty</th><th>Limit</th><th>Status</th><th>Placed</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="orders-empty">No open orders.</p>
+    </section>
+
+    <section class="panel" id="decision-audit">
+      <div class="section-heading">
+        <h2>Decision Audit Trail</h2>
+        <span class="muted" id="log-count"></span>
+      </div>
+      <p class="section-note">
+        Recorded decisions remain unchanged. Separately linked broker history can verify order ID, filled quantity, and average fill; auditor approval alone is not evidence of human approval, submission, or a fill.
+      </p>
+      <div class="log-filters">
+        <label>Ticker
+          <select id="filter-ticker"><option value="">All</option></select>
+        </label>
+        <label>Verdict
+          <select id="filter-verdict">
+            <option value="">All</option>
+            <option value="approved">Approved</option>
+            <option value="vetoed">Vetoed</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Decision audit table; scroll horizontally for more columns">
+        <table class="data-table" id="log-table">
+          <thead>
+            <tr>
+              <th>Time / Ticker</th><th><span class="stage-number">1</span> Research</th>
+              <th><span class="stage-number">2</span> Auditor</th><th><span class="stage-number">3</span> Recorded Action</th>
+              <th><span class="stage-number">4</span> Recorded / Broker Outcome</th><th>Thesis, Auditor &amp; Evidence</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="empty-state" id="log-empty">No decisions logged yet.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p class="muted">
+      Reads static files under <code>data/</code>. Stops and targets are monitored levels, not resting broker orders. No live broker or Cloud Agents verification is performed by this page.
+    </p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

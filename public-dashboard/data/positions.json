@@ -1,0 +1,32 @@
+[
+  {
+    "ticker": "US.COST",
+    "shares": 18.0,
+    "avg_entry": 954.0800000000002,
+    "current_price": 1091.06,
+    "market_value": 19638.54,
+    "unrealized_pnl": 2465.1,
+    "stop_loss": 1062.39,
+    "rating": "Overweight"
+  },
+  {
+    "ticker": "US.TSLA",
+    "shares": 21.0,
+    "avg_entry": 376.5,
+    "current_price": 382.225,
+    "market_value": 8022.105,
+    "unrealized_pnl": 115.605,
+    "stop_loss": 357.0,
+    "rating": "Hold"
+  },
+  {
+    "ticker": "US.AAPL",
+    "shares": 57.0,
+    "avg_entry": 346.5,
+    "current_price": 355.39,
+    "market_value": 20254.95,
+    "unrealized_pnl": 504.45,
+    "stop_loss": 339.5,
+    "rating": "Overweight"
+  }
+]

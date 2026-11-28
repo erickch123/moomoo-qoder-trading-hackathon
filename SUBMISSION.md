@@ -25,7 +25,7 @@ There is **no cloud Executor**. An auditor approval is not a fill, and a fill is
 | Correct broker order/fill linkage | AAPL order **3303855**, 57 filled at **346.50**; COST order **3303856**, 18 filled at broker-reported **954.08** against a **1058.00** limit; TSLA order **3303857**, 21 filled at **376.50** | Real broker evidence; COST cause remains unknown |
 | Deliberate vetoes and NO ACTION decisions | 17-row decision audit, including rejected research reviews | Real recorded decisions; rejected rows have no broker orders |
 | Real Coordinator → Researcher → Risk Auditor resources | Agent IDs and tool boundaries in `AGENTS.md` | Retrieved QCA configuration |
-| Multi-agent delegation and reconciliation | Session `sess_00whqperc0b28c1o2p6p`, verdict `fixture_valid`, `human_action_required=true`, `orders_submitted=0` | **Fixture-only QCA validation**, not authenticated real-data orchestration |
+| Multi-agent delegation and reconciliation | Fixture session `sess_00whqperc0b28c1o2p6p` (`fixture_valid`); real-data attempt `sess_00wrtpgz5c741lahopz9` (`vetoed`, auth failed, artifact `file_00wru4jyds2dc4hcoo3h`); both `orders_submitted=0` | **Fixture validation plus a fail-closed real-data attempt**, not authenticated real-data orchestration |
 | Reproducibility without credentials | `python3 scripts/fixture_demo.py` and **91 passing offline tests** | Credential-free, deterministic local verification |
 | Responsive audit dashboard | `dashboard/evidence/manifest.json` and four visually inspected PNGs | Real static snapshots plus browser QA; no order submission during capture |
 
@@ -78,7 +78,7 @@ Final desktop and mobile evidence files are indexed in `dashboard/evidence/manif
 
 Show the Coordinator, Researcher, and Risk Auditor IDs in `AGENTS.md` and name fixture session `sess_00whqperc0b28c1o2p6p`. Its event history proves both delegations and final reconciliation, but only on fixture data.
 
-Then state the limitation: the three existing schedules remain on the legacy agent, currently have no mounted file resources, and recent runs fail authentication. No real-data coordinator run or schedule migration is claimed.
+Then state the limitation: the three existing schedules remain on the legacy agent with no mounted file resources. A real-data coordinator attempt, `sess_00wrtpgz5c741lahopz9` (2026-11-27), did run both delegations but failed at authentication and returned `vetoed` / NO ACTION with `orders_submitted=0`; no schedule migration is claimed.
 
 ## Reproducing broker evidence
 
@@ -94,7 +94,7 @@ Do not include `token.json`, `config.json`, OAuth callback URLs, or credential c
 
 ## Known limitations and open items
 
-- **Authenticated QCA operation is incomplete.** The user must personally upload and mount the two auth/config files. A real-data multi-agent run and one observed schedule migration remain blocked until then.
+- **Authenticated QCA operation is incomplete.** Both credential files were uploaded and mounted, but the uploaded `token.json` is encrypted against the macOS Keychain and cannot be decrypted in the Linux sandbox, so the real-data run failed closed. A schedule migration remains blocked until a sandbox-decryptable credential exists.
 - **No independent human-approval chain is retained.** The dashboard has auditor verdicts, recorded actions, and broker evidence, but no separate ticket-hash/confirmation-event proof of user approval.
 - **COST is unresolved.** The 103.92 limit-to-average-fill difference is not explained by the documented 30.00 adjustment. Available fee/cash-log probes supplied no additional authoritative records; no cause is inferred.
 - **Automation is not yet authenticated.** Local manual runs are the verified operating path. Existing cloud schedules are not represented as working automation.

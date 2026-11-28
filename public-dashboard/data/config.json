@@ -1,0 +1,22 @@
+{
+  "competition_name": "Moomoo x Qoder AI Trading Agent Challenge",
+  "account_label": "COMPETITION-PAPER · Moomoo x Qoder AI Paper Trading Agent Challenge",
+  "start_date": "2026-11-17",
+  "end_date": "2026-11-28",
+  "timezone": "America/New_York",
+  "starting_equity": 100000,
+  "basket": [
+    { "ticker": "US.AAPL", "sector": "Tech hardware", "role": "Low-beta anchor" },
+    { "ticker": "US.MSFT", "sector": "Tech / cloud", "role": "Low-beta anchor" },
+    { "ticker": "US.NVDA", "sector": "Semiconductors", "role": "High-beta momentum" },
+    { "ticker": "US.META", "sector": "Ad-tech", "role": "High-beta momentum" },
+    { "ticker": "US.AMZN", "sector": "E-commerce / cloud", "role": "Mixed beta" },
+    { "ticker": "US.JPM", "sector": "Financials", "role": "Low correlation to tech" },
+    { "ticker": "US.XOM", "sector": "Energy", "role": "Low correlation to tech" },
+    { "ticker": "US.UNH", "sector": "Healthcare", "role": "Defensive" },
+    { "ticker": "US.COST", "sector": "Staples", "role": "Defensive" },
+    { "ticker": "US.TSLA", "sector": "EV / momentum", "role": "Highest beta" }
+  ],
+  "ballast": ["US.JPM", "US.XOM", "US.UNH", "US.COST"],
+  "_note": "This whole file is a placeholder. Update starting_equity to the actual competition account's day-1 balance, and account_label to the real account name, before the first scheduled run."
+}
