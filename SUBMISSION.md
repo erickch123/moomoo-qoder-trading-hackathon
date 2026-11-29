@@ -29,7 +29,7 @@ There is **no cloud Executor**. An auditor approval is not a fill, and a fill is
 | Reproducibility without credentials | `python3 scripts/fixture_demo.py` and **91 passing offline tests** | Credential-free, deterministic local verification |
 | Responsive audit dashboard | `dashboard/evidence/manifest.json` and four visually inspected PNGs | Real static snapshots plus browser QA; no order submission during capture |
 
-The captured real-account snapshot dated **2026-11-25T14:10:46-05:00** shows net assets **$103,080.40**, cash **$55,166.59**, invested value **$47,913.81**, and open AAPL/COST/TSLA positions. This is a timestamped snapshot, not a claim of final competition performance or ranking. The dashboard intentionally displays its stale-data state.
+The captured real-account snapshot dated **2026-11-25T14:10:46-05:00** shows net assets **$103,080.40**, cash **$55,166.59**, invested value **$47,913.81**, and open AAPL/COST/TSLA positions. The final post-close refresh, recorded **2026-11-29T04:14:15-05:00** for the **2026-11-27** session, shows net assets **$103,763.95**, cash **$55,166.59**, invested value **$48,597.36**, unrealized P&L **$3,766.92**, derived realized P&L **-$2.97**, and the same three open positions. These are timestamped snapshots, not a claim of final competition ranking. The dashboard intentionally displays its stale-data state.
 
 ## Five-minute demo
 
@@ -99,6 +99,7 @@ Do not include `token.json`, `config.json`, OAuth callback URLs, or credential c
 - **COST is unresolved.** The 103.92 limit-to-average-fill difference is not explained by the documented 30.00 adjustment. Available fee/cash-log probes supplied no additional authoritative records; no cause is inferred.
 - **Automation is not yet authenticated.** Local manual runs are the verified operating path. Existing cloud schedules are not represented as working automation.
 - **Snapshots can be stale.** The dashboard displays age rather than presenting old prices as live.
+- **Post-window order-list endpoint is unavailable.** After the competition close, `moomoo sim order list` returns a backend business error while funds, positions, and order-history reconciliation still work. The final snapshot therefore used `trading_job.py --mode postclose --skip-orders`, which preserves the previous empty open-order file and daily order counters and records a NOTE in the report. The fill-aware exit monitor was not rerun because it requires that order list; no exits were executable after the window regardless. Broker reconciliation on 2026-11-29 appended 0 events, with 3 already recorded and 0 submitted decisions unmatched.
 - **Submission and final ranking are external.** This repository does not prove that the final entry was submitted or predict a leaderboard result.
 
 ## Submission package pointers

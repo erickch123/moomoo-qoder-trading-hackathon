@@ -1,6 +1,6 @@
 # TODO
 
-Status: Friday 2026-11-27, ~10:40 ET / ~23:40 SGT. The final half-day session closes 13:00 ET (02:00 SGT Saturday). Local account figures below were last verified 2026-11-26 and have not been re-read today.
+Status: Sunday 2026-11-29. The competition trading window closed on 2026-11-27 at 13:00 ET; no further orders are possible or proposed. Final read-only post-close evidence was frozen on 2026-11-29 for the 2026-11-27 session: net assets **$103,763.95**, cash **$55,166.59**, invested **$48,597.36**, unrealized P&L **$3,766.92**. Submission is due 2026-11-30; remaining work is packaging, not trading.
 
 ## Engineering improvement backlog
 
@@ -11,7 +11,7 @@ See [IMPROVEMENT_TRACKER.md](IMPROVEMENT_TRACKER.md) for ticket-level verificati
 - [x] Approve and submit the book in `dashboard/data/tickets/2026-11-24.json`. Filled: AAPL 57 @ 346.50 (order 3303855), COST 18 with broker-reported average entry 954.08 despite the 1058.00 limit (3303856), TSLA 21 @ 376.50 (3303857). The COST discrepancy is unexplained; do not infer a cause.
 - [x] Verify fills and initialise `dashboard/data/trade_state.json` with `python3 scripts/exit_monitor.py`.
 - [x] Reconcile COST's stale scale-out flag against actual holdings. The broker still holds all 18 shares and state is now `scaled_out: false`; proposals and approvals are not treated as fills.
-- [ ] Review the latest 14:10 ET proposal in `dashboard/data/tickets/2026-11-25-exits.json`: **COST SELL 9 @ 1085.60 limit** (50% scale-out). It was not submitted and cannot execute during Thanksgiving because orders are RTH-only. TSLA recovered above EMA10 and is back on hold; the earlier two-order ticket and confirmation code are obsolete. Re-run the read-only monitor before Friday's session, then use a fresh dry run and exact-order confirmation gate.
+- [x] The 2026-11-25 COST SELL 9 @ 1085.60 scale-out proposal in `dashboard/data/tickets/2026-11-25-exits.json` was never submitted and expired with the trading window. No SELL was placed; all three positions remain open in the final snapshot. The fill-aware exit monitor was not rerun after the close because the broker order-list endpoint now returns a backend error and no exit could execute anyway.
 - [ ] Reconcile the COST fill-price anomaly against authoritative provider deal/cash records; keep actual broker entry 954.08 in exit state. The $30 ex-dividend adjustment does not explain the $103.92 limit-to-fill difference.
 
 ## Safety and local validation
@@ -41,8 +41,8 @@ See [IMPROVEMENT_TRACKER.md](IMPROVEMENT_TRACKER.md) for ticket-level verificati
 - [x] Final narrative and a five-minute demo path are in `SUBMISSION.md`, with fixture, real-account, and cloud-validation evidence clearly separated.
 - [x] Complete QCA authentication personally, then perform the real-data multi-agent run and one validated schedule migration. Actual competition submission is not verified by this repository. Update 2026-11-27: the upload and real-data run happened, but the token could not decrypt in Linux; the run failed closed with zero orders and no migration.
 
-## Decisions before the final session
+## Final session outcome
 
-- [ ] Approve, change, or reject the current COST-only SELL proposal after refreshing it; no order is placed by this engineering work.
-- [ ] Decide whether to hold through Thursday's closure and holiday headline risk.
-- [ ] Decide the Friday 13:00 ET closing stance. No fresh entry without new research passing every gate and the usual human confirmation.
+- [x] No further orders were placed in the final 2026-11-27 half-day session. The book finished with AAPL 57, COST 18, TSLA 21 and 53.17% cash.
+- [x] Final evidence freeze on 2026-11-29: `trading_job.py --mode postclose --skip-orders` wrote the 2026-11-27 closing snapshot and final equity point; broker reconciliation appended 0 new events (3 recorded, 0 unmatched); 91 offline tests and the fixture demo passed again; final desktop/mobile captures were visually inspected and indexed in `dashboard/evidence/manifest.json`.
+- [ ] Remaining before the 2026-11-30 submission: commit and push manually, decide whether the private redacted Qoder Site becomes public, optionally delete the two uploaded QCA credential file objects, and keep the COST anomaly and fail-closed cloud status worded exactly as documented.

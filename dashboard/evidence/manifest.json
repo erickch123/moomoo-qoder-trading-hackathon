@@ -1,11 +1,13 @@
 {
   "captured_on": [
     "2026-11-25",
-    "2026-11-26"
+    "2026-11-26",
+    "2026-11-29"
   ],
   "account_snapshot_timestamps": {
     "2026-11-25": "2026-11-25T01:55:29-05:00",
-    "2026-11-26": "2026-11-25T14:10:46-05:00"
+    "2026-11-26": "2026-11-25T14:10:46-05:00",
+    "2026-11-29": "2026-11-29T04:14:15-05:00"
   },
   "source": "Real competition paper-account snapshots rendered by the local static dashboard; no orders were submitted for these captures.",
   "captures": [
@@ -28,8 +30,18 @@
       "file": "2026-11-26T14-42-24-05-00-mobile.png",
       "viewport": "375x812, full-page capture",
       "caption": "Final narrow-screen evidence view with internal horizontal table scrolling. The same 17 decisions and three broker-linked fills are present without page-level overflow."
+    },
+    {
+      "file": "2026-11-29T04-15-44-05-00-desktop.png",
+      "viewport": "1280x3075, content-height capture",
+      "caption": "Post-window final desktop view of the 2026-11-27 closing snapshot (recorded 2026-11-29T04:14:15-05:00): net assets $103,763.95, cash $55,166.59, invested $48,597.36, unrealized P&L $3,766.92. All 17 decisions and the same three broker-linked fills remain; no open orders. The order-list endpoint was unavailable, so open-order and daily-order fields were preserved from the previous refresh."
+    },
+    {
+      "file": "2026-11-29T04-15-44-05-00-mobile.png",
+      "viewport": "375x4460, content-height capture",
+      "caption": "Post-window final narrow-screen view of the same 2026-11-27 closing snapshot with 17 decisions, three positions, and internal horizontal table scrolling."
     }
   ],
-  "verification": "Both 2026-11-25 captures were visually inspected after headless Chrome QA. The 2026-11-26 captures used controlled Chrome via CDP and waited for 17 of 17 decisions, exactly three broker-linked rows, hidden data warnings, and no document overflow before capture; both final PNGs were then visually inspected. Interactive browser QA also verified ticker/verdict filters, empty states, expanded broker evidence, print controls, and zero console errors or warnings.",
+  "verification": "Both 2026-11-25 captures were visually inspected after headless Chrome QA. The 2026-11-26 captures used controlled Chrome via CDP and waited for 17 of 17 decisions, exactly three broker-linked rows, hidden data warnings, and no document overflow before capture; both final PNGs were then visually inspected. Interactive browser QA also verified ticker/verdict filters, empty states, expanded broker evidence, print controls, and zero console errors or warnings. The 2026-11-29 captures used headless Chrome against the final post-close snapshot; an interactive browser check confirmed 17 decision rows, 3 position rows, 0 open-order rows, broker orders 3303855/3303856/3303857, and no page-level overflow. An initial mobile capture raced the JSON load and was discarded; the retained mobile PNG shows all 17 decisions with no data warning. Both retained 2026-11-29 PNGs were visually inspected.",
   "sensitive_data": "No credentials, tokens, or OAuth callback URLs are included."
 }

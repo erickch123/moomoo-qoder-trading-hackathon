@@ -77,6 +77,8 @@ Local script versions at the verification timestamp:
 
 Validation: **91 offline tests passed** at the verification timestamp. Browser QA confirmed snapshot freshness, exposure and monitored-stop risk, populated stops/targets/ratings, filled-order exclusion, decision filters, expandable rationale and broker evidence, print controls, horizontal table scrolling, and no console errors. All three recorded submitted entries are linked to their actual broker orders and fills; repeated reconciliation appends no duplicate state. Desktop/mobile screenshots and source timestamps are in `dashboard/evidence/`. Independent human-approval events and ticket-hash chains are unavailable and are not claimed.
 
+Final evidence freeze, **2026-11-29**: the broker `sim order list` endpoint returns a backend business error after the competition close, while funds, positions, and order-history reconciliation still respond. `trading_job.py` gained an explicit archival `--skip-orders` flag (SHA-256 prefix `688216d6da07`) that preserves the previous open-order file and daily order counters and records a NOTE in the report; it is not for normal operation. The final 2026-11-27 post-close snapshot (net assets $103,763.95) and final desktop/mobile captures are indexed in `dashboard/evidence/manifest.json`. The fill-aware exit monitor was not rerun post-window; broker reconciliation appended 0 events, and all 91 offline tests plus the fixture demo passed again.
+
 ## Qoder Cloud Agents
 
 Workspace: Personal, `ws_00we1y4sriadcc3wb7kz` (`can_write: true`). Hosted environment: `env_00we8uct1883lt90kt2l`. New agents use model `gmodel_latest` (GLM-5.4), effort `high`, default 200,000-token context window, version `1`.

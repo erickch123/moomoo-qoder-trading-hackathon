@@ -449,6 +449,11 @@ def session_date(now_et, mode):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=["premarket", "postclose", "intraday"], required=True)
+    parser.add_argument(
+        "--skip-orders",
+        action="store_true",
+        help="Archival snapshot without the broker order list; preserves the previous open-order file and daily order counters.",
+    )
     args = parser.parse_args()
 
     now_et = datetime.now(ET)
@@ -457,7 +462,7 @@ def main():
 
     funds = fetch_funds()
     raw_positions = fetch_positions()
-    raw_orders = fetch_orders()
+    raw_orders = [] if args.skip_orders else fetch_orders()
 
     position_tickers = [ticker_of(row) for row in raw_positions]
     universe_tickers = [b["ticker"] for b in config.get("basket", [])]
@@ -503,10 +508,19 @@ def main():
     }
 
     findings = evaluate(account, positions, config)
-    today_orders = [o for o in orders if (o.get("placed_at") or "").startswith(trade_date)]
-    executed_today = sum(1 for o in today_orders if (o.get("filled_qty") or 0) > 0)
-    account["orders_today"] = len(today_orders)
-    account["executed_orders_today"] = executed_today
+    if args.skip_orders:
+        previous = json.loads((DATA / "account.json").read_text()) if (DATA / "account.json").exists() else {}
+        account["orders_today"] = previous.get("orders_today")
+        account["executed_orders_today"] = previous.get("executed_orders_today")
+        executed_today = 0
+        findings.append(
+            "NOTE broker order list unavailable (--skip-orders): open-order snapshot and daily order counters preserved from the previous refresh"
+        )
+    else:
+        today_orders = [o for o in orders if (o.get("placed_at") or "").startswith(trade_date)]
+        executed_today = sum(1 for o in today_orders if (o.get("filled_qty") or 0) > 0)
+        account["orders_today"] = len(today_orders)
+        account["executed_orders_today"] = executed_today
     if executed_today >= DAILY_ORDER_CAP:
         findings.append(
             f"BREACH daily order cap: {executed_today} executed orders today (cap {DAILY_ORDER_CAP}) — no more orders today"
@@ -517,7 +531,8 @@ def main():
 
     write_json(DATA / "account.json", account)
     write_json(DATA / "positions.json", positions)
-    write_json(DATA / "open_orders.json", open_orders)
+    if not args.skip_orders:
+        write_json(DATA / "open_orders.json", open_orders)
     write_json(DATA / "equity_curve.json", equity_points)
 
     report = render_report(
