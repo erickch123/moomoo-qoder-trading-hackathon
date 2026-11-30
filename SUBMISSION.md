@@ -106,6 +106,7 @@ Do not include `token.json`, `config.json`, OAuth callback URLs, or credential c
 
 - Orientation for a fresh reader: `README.md`
 - Ten-slide submission deck: `submission/Moomoo_Qoder_Submission.pptx`
+- Deck on Qoder Sites (public): https://moomoo-qoder-submission-deck-j78mz7mc1kl.qoder.website — the same slides rendered to images in `deck-site/`
 - Packaged repository archive: `submission/moomoo-qoder-trading-agent.zip`, rebuilt with `python3 scripts/package_submission.py`
 - Operating contract and cloud IDs: `AGENTS.md`
 - Strategy and risk rationale: `qoder_hackathon_strategy.md`

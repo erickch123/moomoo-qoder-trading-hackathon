@@ -30,6 +30,7 @@ EXCLUDE_DIRS = {
     ".venv",
     ".vscode",
     "__pycache__",
+    "deck-site",
     "node_modules",
     "venv",
 }

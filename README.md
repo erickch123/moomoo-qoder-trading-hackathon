@@ -9,6 +9,7 @@ Start here:
 - [AGENTS.md](AGENTS.md) — verified architecture, script versions, cloud-agent IDs, and operating rules.
 - `submission/Moomoo_Qoder_Submission.pptx` — 10-slide submission deck.
 - `submission/moomoo-qoder-trading-agent.zip` — packaged copy of this repository.
+- Deck published on Qoder Sites (public): https://moomoo-qoder-submission-deck-j78mz7mc1kl.qoder.website — rendered from the same .pptx; source in `deck-site/`.
 
 ## Two ways to run it
 
