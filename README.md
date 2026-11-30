@@ -1,6 +1,6 @@
 # Moomoo x Qoder AI Trading Agent Challenge
 
-A working submission package for the Moomoo x Qoder AI Trading Agent Challenge: a long-only, cash-only US equity agent on Moomoo competition paper account `5829931`, built as a read-only research pipeline plus a human-gated local executor. The trading window ran 2026-11-17 through 2026-11-27; final paper net assets were **$103,763.95** (+3.76%).
+A working submission package for the Moomoo x Qoder AI Trading Agent Challenge: a long-only, cash-only US equity agent on a Moomoo competition paper account, built as a read-only research pipeline plus a human-gated local executor. The trading window ran 2026-11-17 through 2026-11-27; final paper net assets were **$103,763.95** (+3.76%).
 
 Start here:
 
