@@ -3,5 +3,10 @@
     "date": "2026-11-23",
     "equity": 100000.0,
     "drawdown_pct": 0.0
+  },
+  {
+    "date": "2026-11-27",
+    "equity": 103763.95,
+    "drawdown_pct": 0.0
   }
 ]

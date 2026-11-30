@@ -1,6 +1,6 @@
 # TODO
 
-Status: Sunday 2026-11-29. The competition trading window closed on 2026-11-27 at 13:00 ET; no further orders are possible or proposed. Final read-only post-close evidence was frozen on 2026-11-29 for the 2026-11-27 session: net assets **$103,763.95**, cash **$55,166.59**, invested **$48,597.36**, unrealized P&L **$3,766.92**. Submission is due 2026-11-30; remaining work is packaging, not trading.
+Status: Monday 2026-11-30. The competition trading window closed on 2026-11-27 at 13:00 ET; no further orders are possible or proposed. Final read-only post-close evidence was frozen on 2026-11-29 for the 2026-11-27 session: net assets **$103,763.95**, cash **$55,166.59**, invested **$48,597.36**, unrealized P&L **$3,766.92**. Submission is due today, 2026-11-30; the package and deck are built, and the remaining action is the Luma upload.
 
 ## Engineering improvement backlog
 
@@ -40,6 +40,9 @@ See [IMPROVEMENT_TRACKER.md](IMPROVEMENT_TRACKER.md) for ticket-level verificati
 - [x] UI-002 is complete for available evidence: broker order IDs/fills are append-only and linked by decision timestamp plus ticker. Independent human-approval events and ticket-hash chains are unavailable and are not claimed.
 - [x] Final narrative and a five-minute demo path are in `SUBMISSION.md`, with fixture, real-account, and cloud-validation evidence clearly separated.
 - [x] Complete QCA authentication personally, then perform the real-data multi-agent run and one validated schedule migration. Actual competition submission is not verified by this repository. Update 2026-11-27: the upload and real-data run happened, but the token could not decrypt in Linux; the run failed closed with zero orders and no migration.
+- [x] Root `README.md` gives a credential-free quickstart (91 tests, fixture demo, dashboard), expected outputs, the credentialed live path, and explicit fixture/real/cloud claim boundaries.
+- [x] Submission deck `submission/Moomoo_Qoder_Submission.pptx` is a 10-slide, 16:9 deck covering architecture, gates, risk limits, the three broker-linked fills, failures, final paper result, Qoder usage, reuse, and limitations.
+- [x] `scripts/package_submission.py` builds `submission/moomoo-qoder-trading-agent.zip` deterministically, excluding git metadata, caches, credentials, env files, the Qoder site descriptor, and preview artifacts. The archive includes the deck, README, scripts, tests, dashboards, and skill ZIPs.
 
 ## Final session outcome
 

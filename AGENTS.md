@@ -73,6 +73,7 @@ Local script versions at the verification timestamp:
 | `scripts/validation.py` | `34b59001a519` |
 | `scripts/fixture_demo.py` | `2549f6a3e11b` |
 | `scripts/reconcile_outcomes.py` | `acd40986dc3e` |
+| `scripts/package_submission.py` | `9840bdde56c0` |
 | `dashboard/app.js` | `a6b9fe35aba1` |
 
 Validation: **91 offline tests passed** at the verification timestamp. Browser QA confirmed snapshot freshness, exposure and monitored-stop risk, populated stops/targets/ratings, filled-order exclusion, decision filters, expandable rationale and broker evidence, print controls, horizontal table scrolling, and no console errors. All three recorded submitted entries are linked to their actual broker orders and fills; repeated reconciliation appends no duplicate state. Desktop/mobile screenshots and source timestamps are in `dashboard/evidence/`. Independent human-approval events and ticket-hash chains are unavailable and are not claimed.

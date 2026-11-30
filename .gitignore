@@ -13,3 +13,5 @@ venv/
 **/credentials.json
 
 *.log
+
+submission/*.zip

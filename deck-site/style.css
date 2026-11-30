@@ -1,0 +1,107 @@
+:root {
+  --bg: #0B1220;
+  --line: #2A3A54;
+  --text: #F2F6FC;
+  --muted: #9DB0C8;
+  --dim: #6F8098;
+  --accent: #35D6A4;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+header, footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px clamp(16px, 4vw, 48px);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+}
+
+header { border-bottom: 1px solid var(--line); }
+footer { border-top: 1px solid var(--line); }
+
+.eyebrow { color: var(--accent); }
+
+.counter {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+}
+
+main {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 12px clamp(8px, 2vw, 24px);
+  min-height: 0;
+}
+
+.frame {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  max-width: calc((100dvh - 170px) * 16 / 9);
+  max-height: calc(100dvh - 170px);
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #0E1626;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.frame img.swapping { opacity: 0.25; transition: opacity 60ms linear; }
+
+.nav {
+  height: 56px;
+  width: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #162133;
+  color: var(--muted);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.nav:hover, .nav:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  outline: none;
+}
+
+.hint { color: var(--dim); }
+
+@media (max-width: 640px) {
+  .nav { display: none; }
+  main { grid-template-columns: minmax(0, 1fr); }
+  .hint { display: none; }
+  footer { justify-content: center; text-align: center; }
+  footer span:first-child { font-size: 10px; }
+}
